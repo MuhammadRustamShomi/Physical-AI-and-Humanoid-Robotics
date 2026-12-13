@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import '@chatscope/chat-ui-kit-styles/dist/default/styles.min.css';
 import {
   MainContainer,
@@ -25,14 +26,17 @@ import {
 } from '@chatscope/chat-ui-kit-react';
 import styles from './styles.module.css';
 
-// API configuration - backend URL
-const API_BASE_URL = 'http://localhost:8000';
+import { resolveApiBase, OFFLINE_MESSAGE } from '../../utils/apiBase';
 
 /**
  * Main ChatBot component
  * Handles chat state, message sending, and streaming responses
  */
 function ChatBot() {
+  // Backend URL from CHATBOT_API_URL (see docusaurus.config.js); '' = not configured
+  const { siteConfig } = useDocusaurusContext();
+  const API_BASE_URL = resolveApiBase(siteConfig);
+
   // State management
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -61,6 +65,16 @@ function ChatBot() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+
+    // No backend configured for this deployment: say so instead of failing
+    if (!API_BASE_URL) {
+      setMessages((prev) => [
+        ...prev,
+        { message: OFFLINE_MESSAGE, sender: 'assistant', direction: 'incoming', position: 'single' },
+      ]);
+      return;
+    }
+
     setIsTyping(true);
 
     try {
@@ -183,11 +197,11 @@ function ChatBot() {
         if (updated[updated.length - 1].sender === 'assistant' && !updated[updated.length - 1].message) {
           updated[updated.length - 1] = {
             ...updated[updated.length - 1],
-            message: 'Sorry, I encountered an error. Please make sure the backend server is running and try again.',
+            message: 'Sorry, the assistant could not answer just now. Please try again in a minute.',
           };
         } else {
           updated.push({
-            message: 'Sorry, I encountered an error. Please make sure the backend server is running and try again.',
+            message: 'Sorry, the assistant could not answer just now. Please try again in a minute.',
             sender: 'assistant',
             direction: 'incoming',
             position: 'single',
@@ -198,7 +212,7 @@ function ChatBot() {
     } finally {
       setIsTyping(false);
     }
-  }, [messages]);
+  }, [messages, API_BASE_URL]);
 
   /**
    * Clears the chat history

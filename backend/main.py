@@ -35,9 +35,12 @@ def create_app() -> FastAPI:
     )
 
     # Configure CORS
-    allowed_origins = [
-        "http://localhost:3000",
-        settings.frontend_url,
+    # FRONTEND_URL may list several sites separated by commas, e.g.
+    # "https://physical-ai-and-humanoid-robotics-lilac.vercel.app,https://my-domain.com"
+    allowed_origins = ["http://localhost:3000"] + [
+        origin.strip().rstrip("/")
+        for origin in settings.frontend_url.split(",")
+        if origin.strip()
     ]
 
     if settings.is_development:

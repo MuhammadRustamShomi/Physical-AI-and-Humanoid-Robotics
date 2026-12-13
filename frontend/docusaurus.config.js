@@ -15,6 +15,15 @@ const config = {
   organizationName: 'physical-ai',
   projectName: 'textbook',
 
+  // Chatbot backend address, read at build time.
+  // Set CHATBOT_API_URL in Vercel (Project > Settings > Environment Variables),
+  // e.g. https://<user>-<space>.hf.space  (no trailing slash, no /api/v1).
+  // Left empty, the chatbot uses http://localhost:8000 only when the site itself
+  // runs on localhost (npm start); on a deployed site it shows an "offline" note.
+  customFields: {
+    chatApiUrl: (process.env.CHATBOT_API_URL || '').replace(/\/+$/, ''),
+  },
+
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
 
