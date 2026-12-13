@@ -3,6 +3,12 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
+// Backend root URL without a trailing slash or /api/v1 ('' = not configured)
+const BACKEND_ROOT = (
+  process.env.CHATBOT_API_URL ||
+  (process.env.API_BASE_URL || '').replace(/\/api\/v1\/?$/, '')
+).replace(/\/+$/, '');
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Physical AI & Humanoid Robotics',
@@ -18,9 +24,15 @@ const config = {
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
 
-  // Custom fields accessible via useDocusaurusContext
+  // Backend address, read at build time (chatbot, sign-in, personalize, translate).
+  // Set CHATBOT_API_URL in Vercel (Project > Settings > Environment Variables),
+  // e.g. https://<user>-<space>.hf.space  (no trailing slash, no /api/v1).
+  // The older API_BASE_URL (ending in /api/v1) is still accepted.
+  // Left empty, localhost:8000 is used only when the site itself runs on
+  // localhost (npm start); a deployed site shows an "offline" note instead.
   customFields: {
-    apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:8000/api/v1',
+    chatApiUrl: BACKEND_ROOT,
+    apiBaseUrl: BACKEND_ROOT ? `${BACKEND_ROOT}/api/v1` : '',
   },
 
   i18n: {

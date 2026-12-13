@@ -60,11 +60,17 @@ def create_app() -> FastAPI:
     )
 
     # Configure CORS
+    # FRONTEND_URL may list several sites separated by commas, e.g.
+    # "https://physical-ai-and-humanoid-robotics-lilac.vercel.app,https://my-domain.com"
     allowed_origins = [
         "http://localhost:3000",
+        "https://physical-ai-and-humanoid-robotics-lilac.vercel.app",
         "https://physical-ai-and-humanoid-robotics-hdum6v5dd.vercel.app",
         "https://physical-ai-textbook.vercel.app",
-        settings.frontend_url,
+    ] + [
+        origin.strip().rstrip("/")
+        for origin in settings.frontend_url.split(",")
+        if origin.strip()
     ]
 
     # Filter out empty/None values and duplicates

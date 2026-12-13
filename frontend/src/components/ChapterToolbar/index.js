@@ -3,21 +3,13 @@
  * Provides Personalize and Translate buttons for logged-in users.
  */
 import React, { useState, useCallback } from 'react';
+import { apiV1Base } from '../../utils/apiBase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AuthModal } from '../Auth';
 import styles from './ChapterToolbar.module.css';
 
-// API base URL - defaults to localhost for development
-const getApiBase = () => {
-  if (typeof window !== 'undefined') {
-    return window.location.hostname === 'localhost'
-      ? 'http://localhost:8000/api/v1'
-      : '/api/v1';
-  }
-  return 'http://localhost:8000/api/v1';
-};
-
-const API_BASE = getApiBase();
+// Backend address from CHATBOT_API_URL (see docusaurus.config.js); '' = not configured
+const API_BASE = apiV1Base();
 
 export default function ChapterToolbar({ chapterPath, chapterTitle }) {
   const { isAuthenticated, getAuthToken } = useAuth();
@@ -77,6 +69,9 @@ export default function ChapterToolbar({ chapterPath, chapterTitle }) {
       }
 
       const token = getAuthToken();
+      if (!API_BASE) {
+        throw new Error('This feature is offline right now. Please try again later.');
+      }
       const response = await fetch(`${API_BASE}/content/personalize`, {
         method: 'POST',
         headers: {
@@ -131,6 +126,9 @@ export default function ChapterToolbar({ chapterPath, chapterTitle }) {
       }
 
       const token = getAuthToken();
+      if (!API_BASE) {
+        throw new Error('This feature is offline right now. Please try again later.');
+      }
       const response = await fetch(`${API_BASE}/content/translate/urdu`, {
         method: 'POST',
         headers: {

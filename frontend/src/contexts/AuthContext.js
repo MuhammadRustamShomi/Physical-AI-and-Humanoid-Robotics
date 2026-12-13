@@ -3,24 +3,10 @@
  * Integrates with FastAPI backend JWT authentication.
  */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { apiV1Base } from '../utils/apiBase';
 
-// API base URL - configured via environment variable or defaults
-const getApiBase = () => {
-  // Check for Docusaurus custom field (injected at build time)
-  if (typeof window !== 'undefined' && window.__DOCUSAURUS__?.siteConfig?.customFields?.apiBaseUrl) {
-    return window.__DOCUSAURUS__.siteConfig.customFields.apiBaseUrl;
-  }
-
-  // Fallback: localhost for development, otherwise require explicit config
-  if (typeof window !== 'undefined') {
-    return window.location.hostname === 'localhost'
-      ? 'http://localhost:8000/api/v1'
-      : null; // Will show error if not configured
-  }
-  return 'http://localhost:8000/api/v1';
-};
-
-const API_BASE = getApiBase();
+// Backend address from CHATBOT_API_URL (see docusaurus.config.js); '' = not configured
+const API_BASE = apiV1Base();
 
 /**
  * Safely parse JSON from a response.
@@ -65,6 +51,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const fetchCurrentUser = async (token) => {
+    if (!API_BASE) {
+      // No backend configured for this deployment
+      setLoading(false);
+      return;
+    }
     try {
       const response = await fetch(`${API_BASE}/auth/me`, {
         headers: {
@@ -101,7 +92,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
 
     if (!API_BASE) {
-      setError('Backend API not configured. Please set API_BASE_URL environment variable.');
+      setError('Sign-in is offline right now. Please try again later.');
       setLoading(false);
       return { success: false, error: 'Backend API not configured' };
     }
@@ -152,7 +143,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
 
     if (!API_BASE) {
-      setError('Backend API not configured. Please set API_BASE_URL environment variable.');
+      setError('Sign-in is offline right now. Please try again later.');
       setLoading(false);
       return { success: false, error: 'Backend API not configured' };
     }

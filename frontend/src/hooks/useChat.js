@@ -1,9 +1,14 @@
 import { useState, useCallback } from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { useChat as useChatContext } from '../contexts/ChatContext';
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
+import { resolveApiBase } from '../utils/apiBase';
 
 export function useChatApi() {
+  // Backend URL from CHATBOT_API_URL (see docusaurus.config.js), never localhost on a deployed site
+  const { siteConfig } = useDocusaurusContext();
+  const apiRoot = resolveApiBase(siteConfig);
+  const API_BASE_URL = apiRoot ? `${apiRoot}/api/v1` : '';
+
   const {
     sessionId,
     setSessionId,
@@ -38,6 +43,9 @@ export function useChatApi() {
       }
 
       try {
+        if (!API_BASE_URL) {
+          throw new Error('The AI assistant is offline right now. Please try again later.');
+        }
         const response = await fetch(`${API_BASE_URL}/chat/message`, {
           method: 'POST',
           headers: {
@@ -91,13 +99,17 @@ export function useChatApi() {
         setIsLoading(false);
       }
     },
-    [sessionId, currentChapter, selectedText, setSessionId, setIsLoading, addMessage, setSelectedText]
+    [API_BASE_URL, sessionId, currentChapter, selectedText, setSessionId, setIsLoading, addMessage, setSelectedText]
   );
 
   const getSession = useCallback(
     async (targetSessionId) => {
       const sid = targetSessionId || sessionId;
       if (!sid) {
+        return null;
+      }
+
+      if (!API_BASE_URL) {
         return null;
       }
 
@@ -119,7 +131,7 @@ export function useChatApi() {
         throw err;
       }
     },
-    [sessionId, setSessionId]
+    [API_BASE_URL, sessionId, setSessionId]
   );
 
   const retryLastMessage = useCallback(async () => {
